@@ -1,1 +1,616 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fb">
+<title>My Daily Habits</title>
+
+<style>
+:root {
+  --bg: #f5f7fb;
+  --white: #ffffff;
+  --text: #172033;
+  --muted: #788399;
+  --primary: #4f72e8;
+  --primary-light: #edf1ff;
+  --green: #20a779;
+  --red: #e05252;
+  --border: #e7eaf1;
+  --shadow: 0 5px 20px rgba(30,45,80,.06);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  width: min(100% - 30px, 760px);
+  margin: 0 auto;
+  padding: 28px 0 50px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.logo span { color: var(--primary); }
+
+.date {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 20px;
+  margin-bottom: 17px;
+  box-shadow: var(--shadow);
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat {
+  background: var(--primary-light);
+  border-radius: 13px;
+  padding: 16px;
+}
+
+.stat.green { background: #e9f8f1; }
+
+.stat small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+
+.stat strong {
+  font-size: 25px;
+}
+
+.progress-track {
+  background: #edf0f5;
+  height: 10px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 13px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+input, button {
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+input:focus { border-color: var(--primary); }
+
+button {
+  border: 0;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--primary);
+  color: white;
+}
+
+.secondary {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.danger {
+  background: #fff0f0;
+  color: var(--red);
+}
+
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.habit:last-child { border-bottom: 0; }
+
+.check {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border: 2px solid #cbd2df;
+  border-radius: 8px;
+  background: white;
+  padding: 0;
+  color: white;
+  font-size: 17px;
+}
+
+.check.done {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.habit-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-name {
+  font-weight: 700;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.habit-desc {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.habit.completed .habit-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.streak {
+  font-size: 12px;
+  color: #d58a24;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.actions button {
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 22px 5px;
+  font-size: 14px;
+}
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  font-size: 14px;
+}
+
+.history-row:last-child { border: 0; }
+
+.history-row small { color: var(--muted); }
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.tools button { flex: 1; min-width: 120px; }
+
+footer {
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  padding: 15px;
+}
+
+@media(max-width:480px) {
+  .container { padding-top: 20px; }
+  .card { padding: 16px; }
+  .actions { flex-direction: column; }
+  .actions button { padding: 7px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">MY <span>HABITS.</span></div>
+  <div class="date" id="todayDate"></div>
+</header>
+
+<section class="card">
+  <h2>Today's Progress</h2>
+
+  <div class="summary">
+    <div class="stat">
+      <small>Completed</small>
+      <strong id="completedCount">0/0</strong>
+    </div>
+    <div class="stat green">
+      <small>Progress</small>
+      <strong id="progressPercent">0%</strong>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Add a New Habit</h2>
+  <input id="habitName" placeholder="Habit name (e.g. Study)">
+  <input id="habitDesc" placeholder="Short description (optional)">
+  <button class="primary" id="addBtn" onclick="addHabit()">+ Add Habit</button>
+</section>
+
+<section class="card">
+  <h2>My Daily Habits</h2>
+  <div id="habitList"></div>
+</section>
+
+<section class="card">
+  <h2>Daily History</h2>
+  <div id="historyList"></div>
+</section>
+
+<section class="card">
+  <h2>Backup & Restore</h2>
+  <div class="tools">
+    <button class="secondary" onclick="exportData()">Export Backup</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button>
+  </div>
+  <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+  <p style="font-size:12px;color:#788399;margin-bottom:0">
+    Export your data regularly so you can restore it if needed.
+  </p>
+</section>
+
+<footer>MY HABITS · Build good habits, one day at a time.</footer>
+</div>
+
+<script>
+const STORAGE_KEY = "my_daily_habits_v1";
+
+let data = loadData();
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.habits) && saved.checkins &&
+        typeof saved.checkins === "object") {
+      return saved;
+    }
+  } catch (e) {}
+  return { habits: [], checkins: {} };
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
+function dateLabel(key) {
+  const [y,m,d] = key.split("-").map(Number);
+  return new Date(y,m-1,d).toLocaleDateString("en-IN", {
+    day:"numeric", month:"short", year:"numeric"
+  });
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function getTodayChecks() {
+  return data.checkins[todayKey()] || [];
+}
+
+function addHabit() {
+  const name = document.getElementById("habitName").value.trim();
+  const desc = document.getElementById("habitDesc").value.trim();
+
+  if (!name) {
+    alert("Please enter a habit name.");
+    return;
+  }
+
+  data.habits.push({
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    name,
+    desc
+  });
+
+  document.getElementById("habitName").value = "";
+  document.getElementById("habitDesc").value = "";
+
+  saveData();
+  render();
+}
+
+function editHabit(id) {
+  const habit = data.habits.find(h => h.id === id);
+  if (!habit) return;
+
+  const name = prompt("Edit habit name:", habit.name);
+  if (name === null) return;
+
+  if (!name.trim()) {
+    alert("Habit name cannot be empty.");
+    return;
+  }
+
+  const desc = prompt("Edit description:", habit.desc || "");
+  if (desc === null) return;
+
+  habit.name = name.trim();
+  habit.desc = desc.trim();
+
+  // Same ID is preserved, so old history remains unchanged.
+  saveData();
+  render();
+}
+
+function deleteHabit(id) {
+  const habit = data.habits.find(h => h.id === id);
+  if (!habit) return;
+
+  if (!confirm('Delete "' + habit.name + '" and its check-in history?')) return;
+
+  data.habits = data.habits.filter(h => h.id !== id);
+
+  // Remove only this habit's check-ins, not other habits' records.
+  for (const day in data.checkins) {
+    data.checkins[day] = data.checkins[day].filter(x => x !== id);
+    if (data.checkins[day].length === 0) delete data.checkins[day];
+  }
+
+  saveData();
+  render();
+}
+
+function toggleHabit(id) {
+  const day = todayKey();
+
+  if (!data.checkins[day]) data.checkins[day] = [];
+
+  const checks = data.checkins[day];
+  const index = checks.indexOf(id);
+
+  if (index >= 0) checks.splice(index, 1);
+  else checks.push(id);
+
+  saveData();
+  render();
+}
+
+function getStreak(id) {
+  let count = 0;
+  const d = new Date();
+  const todayDone = getTodayChecks().includes(id);
+
+  // A streak starts today if completed today, otherwise yesterday.
+  if (!todayDone) d.setDate(d.getDate() - 1);
+
+  while (true) {
+    const key = d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+
+    if (!(data.checkins[key] || []).includes(id)) break;
+
+    count++;
+    d.setDate(d.getDate() - 1);
+  }
+
+  return count;
+}
+
+function render() {
+  const now = new Date();
+
+  document.getElementById("todayDate").textContent =
+    now.toLocaleDateString("en-IN", {
+      weekday:"short", day:"numeric", month:"short", year:"numeric"
+    });
+
+  const checks = getTodayChecks();
+  const total = data.habits.length;
+  const completed = data.habits.filter(h => checks.includes(h.id)).length;
+  const percent = total ? Math.round(completed / total * 100) : 0;
+
+  document.getElementById("completedCount").textContent =
+    completed + "/" + total;
+  document.getElementById("progressPercent").textContent = percent + "%";
+  document.getElementById("progressBar").style.width = percent + "%";
+
+  const list = document.getElementById("habitList");
+
+  if (!total) {
+    list.innerHTML = '<div class="empty">No habits yet. Add your first habit above!</div>';
+  } else {
+    list.innerHTML = data.habits.map(h => {
+      const done = checks.includes(h.id);
+      const streak = getStreak(h.id);
+
+      return `
+        <div class="habit ${done ? "completed" : ""}">
+          <button class="check ${done ? "done" : ""}"
+            aria-label="${done ? "Mark incomplete" : "Mark complete"}"
+            onclick="toggleHabit('${h.id}')">
+            ${done ? "✓" : ""}
+          </button>
+
+          <div class="habit-info">
+            <div class="habit-name">${escapeHTML(h.name)}</div>
+            ${h.desc ? `<div class="habit-desc">${escapeHTML(h.desc)}</div>` : ""}
+          </div>
+
+          <div class="streak">🔥 ${streak}</div>
+
+          <div class="actions">
+            <button class="secondary" onclick="editHabit('${h.id}')">Edit</button>
+            <button class="danger" onclick="deleteHabit('${h.id}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  renderHistory();
+}
+
+function renderHistory() {
+  const box = document.getElementById("historyList");
+
+  const days = Object.keys(data.checkins)
+    .filter(day => day !== todayKey() || data.checkins[day].length > 0)
+    .sort((a,b) => b.localeCompare(a))
+    .slice(0,30);
+
+  if (!days.length) {
+    box.innerHTML = '<div class="empty">Your previous check-ins will appear here.</div>';
+    return;
+  }
+
+  box.innerHTML = days.map(day => {
+    const validChecks = (data.checkins[day] || [])
+      .filter(id => data.habits.some(h => h.id === id));
+
+    const count = validChecks.length;
+
+    return `
+      <div class="history-row">
+        <div>
+          <strong>${dateLabel(day)}</strong><br>
+          <small>${count} habits completed</small>
+        </div>
+        <strong>${count} / ${data.habits.length}</strong>
+      </div>
+    `;
+  }).join("");
+}
+
+function exportData() {
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type:"application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "my-habits-backup-" + todayKey() + ".json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+
+      const valid = imported &&
+        Array.isArray(imported.habits) &&
+        imported.checkins &&
+        typeof imported.checkins === "object" &&
+        !Array.isArray(imported.checkins) &&
+        imported.habits.every(h =>
+          h && typeof h.id === "string" &&
+          typeof h.name === "string"
+        ) &&
+        Object.values(imported.checkins).every(arr =>
+          Array.isArray(arr) && arr.every(id => typeof id === "string")
+        );
+
+      if (!valid) throw new Error("Invalid backup");
+
+      if (!confirm("Restore this backup? Current data will be replaced.")) return;
+
+      data = {
+        habits: imported.habits,
+        checkins: imported.checkins
+      };
+
+      saveData();
+      render();
+      alert("Backup restored successfully!");
+    } catch (e) {
+      alert("Invalid backup file.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+render();
+</script>
+</body>
+</html>
+
